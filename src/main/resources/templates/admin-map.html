@@ -1,0 +1,500 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Complaint Map | JanNigrani</title>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #172554;
+        }
+
+        .map-container {
+            max-width: 1400px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin: 0;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            background: #1d4ed8;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+        }
+
+        .back-btn:hover {
+            background: #1e40af;
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-card {
+            background: white;
+            padding: 18px 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        .info-card strong {
+            display: block;
+            font-size: 27px;
+            margin-top: 8px;
+            color: #1d4ed8;
+        }
+
+        .info-card span {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .total-card {
+            border-top: 4px solid #1d4ed8;
+        }
+
+        .submitted-card {
+            border-top: 4px solid #eab308;
+        }
+
+        .review-card {
+            border-top: 4px solid #f97316;
+        }
+
+        .assigned-card {
+            border-top: 4px solid #9333ea;
+        }
+
+        .progress-card {
+            border-top: 4px solid #2563eb;
+        }
+
+        .resolved-card {
+            border-top: 4px solid #16a34a;
+        }
+
+        .rejected-card {
+            border-top: 4px solid #dc2626;
+        }
+
+        #map {
+            height: 600px;
+            width: 100%;
+            border-radius: 14px;
+            border: 1px solid #dbeafe;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            z-index: 1;
+        }
+
+        .map-heading {
+            margin: 25px 0 15px;
+            font-size: 20px;
+        }
+
+        .empty-message {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+            color: #64748b;
+        }
+
+        .legend-box {
+            background: white;
+            padding: 12px 15px;
+            border-radius: 9px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            line-height: 1.9;
+        }
+
+        .legend-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .legend-dot {
+            display: inline-block;
+            height: 11px;
+            width: 11px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .leaflet-popup-content {
+            min-width: 190px;
+            line-height: 1.6;
+        }
+
+        .popup-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 12px;
+            }
+
+            #map {
+                height: 450px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="map-container">
+
+    <!-- Header -->
+    <div class="header">
+
+        <div>
+            <h1>Interactive Complaint Map</h1>
+
+            <p class="subtitle">
+                View complaints submitted with GPS locations
+            </p>
+        </div>
+
+        <a th:href="@{/dashboard}" class="back-btn">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+
+        <div class="info-card total-card">
+            <span>Total GPS Complaints</span>
+            <strong th:text="${#lists.size(complaints)}">0</strong>
+        </div>
+
+        <div class="info-card submitted-card">
+            <span>Submitted</span>
+            <strong id="submittedCount">0</strong>
+        </div>
+
+        <div class="info-card review-card">
+            <span>Under Review</span>
+            <strong id="reviewCount">0</strong>
+        </div>
+
+        <div class="info-card assigned-card">
+            <span>Assigned</span>
+            <strong id="assignedCount">0</strong>
+        </div>
+
+        <div class="info-card progress-card">
+            <span>In Progress</span>
+            <strong id="progressCount">0</strong>
+        </div>
+
+        <div class="info-card resolved-card">
+            <span>Resolved</span>
+            <strong id="resolvedCount">0</strong>
+        </div>
+
+        <div class="info-card rejected-card">
+            <span>Rejected</span>
+            <strong id="rejectedCount">0</strong>
+        </div>
+
+    </div>
+
+    <!-- Map -->
+    <h2 class="map-heading">Complaint Locations</h2>
+
+    <div id="map"></div>
+
+    <div class="empty-message"
+         th:if="${#lists.isEmpty(complaints)}">
+
+        No complaints with GPS coordinates are available yet.
+
+    </div>
+
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script th:inline="javascript">
+
+    const complaints = /*[[${complaints}]]*/ [];
+
+    // Map initialization
+    const map = L.map('map').setView([20.5937, 78.9629], 5);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19
+
+    }).addTo(map);
+
+
+    // Status colors
+    const statusColors = {
+
+        SUBMITTED: '#eab308',
+        UNDER_REVIEW: '#f97316',
+        ASSIGNED: '#9333ea',
+        IN_PROGRESS: '#2563eb',
+        RESOLVED: '#16a34a',
+        REJECTED: '#dc2626'
+
+    };
+
+
+    // Status counters
+    const counts = {
+
+        SUBMITTED: 0,
+        UNDER_REVIEW: 0,
+        ASSIGNED: 0,
+        IN_PROGRESS: 0,
+        RESOLVED: 0,
+        REJECTED: 0
+
+    };
+
+
+    const markers = [];
+
+
+    // Create markers
+    complaints.forEach(function(complaint) {
+
+        const latitude = Number(complaint.latitude);
+        const longitude = Number(complaint.longitude);
+
+        if (
+            complaint.latitude == null ||
+            complaint.longitude == null ||
+            !Number.isFinite(latitude) ||
+            !Number.isFinite(longitude) ||
+            latitude < -90 || latitude > 90 ||
+            longitude < -180 || longitude > 180
+        ) {
+            return;
+        }
+
+        const status = String(complaint.status || 'SUBMITTED');
+
+        const color = statusColors[status] || '#64748b';
+
+        if (Object.prototype.hasOwnProperty.call(counts, status)) {
+            counts[status]++;
+        }
+
+
+        // Colored circle marker
+        const marker = L.circleMarker(
+
+            [latitude, longitude],
+
+            {
+                radius: 10,
+                fillColor: color,
+                color: '#ffffff',
+                weight: 3,
+                opacity: 1,
+                fillOpacity: 0.9
+            }
+
+        ).addTo(map);
+
+
+        // Popup content
+        const popup = document.createElement('div');
+
+        const heading = document.createElement('div');
+
+        heading.className = 'popup-title';
+        heading.textContent = 'Complaint Details';
+
+        popup.appendChild(heading);
+
+
+        function addLine(label, value) {
+
+            const line = document.createElement('div');
+
+            const strong = document.createElement('strong');
+
+            strong.textContent = label + ': ';
+
+            line.appendChild(strong);
+
+            line.appendChild(
+
+                document.createTextNode(
+                    value == null || value === ''
+                        ? 'N/A'
+                        : String(value)
+                )
+
+            );
+
+            popup.appendChild(line);
+
+        }
+
+
+        addLine('Complaint No', complaint.complaintNumber);
+        addLine('Title', complaint.title);
+        addLine('Category', complaint.category);
+        addLine('Location', complaint.location);
+        addLine('Status', status);
+        addLine('Latitude', latitude);
+        addLine('Longitude', longitude);
+
+
+        marker.bindPopup(popup);
+
+        markers.push(marker);
+
+    });
+
+
+    // Update status statistics
+    document.getElementById('submittedCount').textContent =
+        counts.SUBMITTED;
+
+    document.getElementById('reviewCount').textContent =
+        counts.UNDER_REVIEW;
+
+    document.getElementById('assignedCount').textContent =
+        counts.ASSIGNED;
+
+    document.getElementById('progressCount').textContent =
+        counts.IN_PROGRESS;
+
+    document.getElementById('resolvedCount').textContent =
+        counts.RESOLVED;
+
+    document.getElementById('rejectedCount').textContent =
+        counts.REJECTED;
+
+
+    // Automatic map zoom
+    if (markers.length > 0) {
+
+        const group = L.featureGroup(markers);
+
+        map.fitBounds(group.getBounds(), {
+
+            padding: [40, 40],
+            maxZoom: 15
+
+        });
+
+    }
+
+
+    // Map legend
+    const legend = L.control({
+
+        position: 'bottomright'
+
+    });
+
+
+    legend.onAdd = function() {
+
+        const div = L.DomUtil.create('div', 'legend-box');
+
+        const title = document.createElement('div');
+
+        title.className = 'legend-title';
+        title.textContent = 'Complaint Status';
+
+        div.appendChild(title);
+
+
+        const statuses = [
+
+            ['SUBMITTED', 'Yellow'],
+            ['UNDER_REVIEW', 'Orange'],
+            ['ASSIGNED', 'Purple'],
+            ['IN_PROGRESS', 'Blue'],
+            ['RESOLVED', 'Green'],
+            ['REJECTED', 'Red']
+
+        ];
+
+
+        statuses.forEach(function(item) {
+
+            const row = document.createElement('div');
+
+            const dot = document.createElement('span');
+
+            dot.className = 'legend-dot';
+
+            dot.style.backgroundColor = statusColors[item[0]];
+
+            row.appendChild(dot);
+
+            row.appendChild(
+
+                document.createTextNode(item[0].replace('_', ' '))
+
+            );
+
+            div.appendChild(row);
+
+        });
+
+        return div;
+
+    };
+
+
+    legend.addTo(map);
+
+</script>
+
+</body>
+</html>

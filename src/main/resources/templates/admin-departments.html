@@ -1,0 +1,944 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Department Management | JanNigrani</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f3f6fb;
+            color: #172b4d;
+        }
+
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #102747;
+            color: white;
+            padding: 25px 17px;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 800;
+            padding: 0 12px;
+            margin-bottom: 35px;
+        }
+
+        .brand span {
+            color: #47c5ff;
+        }
+
+        .admin-label {
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: #8fa6c5;
+            padding: 0 12px;
+            margin-bottom: 13px;
+            font-weight: 700;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            color: #c4d1e3;
+            text-decoration: none;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            transition: .2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #24476e;
+            color: white;
+        }
+
+        .sidebar a.active {
+            border-left: 3px solid #47c5ff;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 32px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            gap: 15px;
+        }
+
+        .page-heading h1 {
+            font-size: 25px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .page-heading p {
+            color: #7b8ba5;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .admin-badge {
+            background: white;
+            padding: 10px 17px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.04);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .admin-badge i {
+            color: #2877d4;
+            margin-right: 7px;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(120deg, #173d68, #2878bc);
+            color: white;
+            border-radius: 17px;
+            padding: 27px 30px;
+            margin-bottom: 27px;
+            box-shadow: 0 8px 25px rgba(25,78,130,.15);
+        }
+
+        .welcome-banner h2 {
+            font-size: 21px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .welcome-banner p {
+            font-size: 13px;
+            color: #d7eaff;
+            margin: 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 17px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 3px 15px rgba(20,50,90,.04);
+            border: 1px solid #edf1f7;
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 17px;
+        }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+        }
+
+        .blue {
+            background: #e8f1ff;
+            color: #2877d4;
+        }
+
+        .green {
+            background: #e4f8ef;
+            color: #16a36a;
+        }
+
+        .red {
+            background: #fff0ed;
+            color: #e35e4e;
+        }
+
+        .stat-card h3 {
+            font-size: 29px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            color: #8190a7;
+            font-size: 12px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 3px 15px rgba(20,50,90,.04);
+            border: 1px solid #edf1f7;
+            margin-bottom: 25px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+            gap: 12px;
+        }
+
+        .section-header h3 {
+            font-size: 17px;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .section-header p {
+            font-size: 12px;
+            color: #8491a5;
+            margin: 5px 0 0;
+        }
+
+        .department-card {
+            border: 1px solid #e9eef5;
+            border-radius: 13px;
+            padding: 21px;
+            margin-bottom: 17px;
+            transition: .2s;
+        }
+
+        .department-card:hover {
+            border-color: #a9c9ed;
+            box-shadow: 0 5px 18px rgba(25,70,120,.07);
+            transform: translateY(-2px);
+        }
+
+        .officer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .officer-info {
+            display: flex;
+            gap: 13px;
+            align-items: center;
+        }
+
+        .officer-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
+            background: #e8f1ff;
+            color: #2877d4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .officer-info h4 {
+            font-size: 15px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .officer-info p {
+            font-size: 11px;
+            color: #8996a9;
+            margin: 0;
+        }
+
+        .status {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 7px 11px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .status.active {
+            background: #e3f8ed;
+            color: #168b58;
+        }
+
+        .status.disabled {
+            background: #fff0ed;
+            color: #d65b4e;
+        }
+
+        .contact-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 25px;
+            padding: 13px 0;
+            border-top: 1px solid #edf1f6;
+            border-bottom: 1px solid #edf1f6;
+            margin-bottom: 18px;
+        }
+
+        .contact-details span {
+            color: #697991;
+            font-size: 11px;
+            overflow-wrap: anywhere;
+        }
+
+        .contact-details i {
+            color: #3981c8;
+            margin-right: 6px;
+        }
+
+        .complaint-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .complaint-stat {
+            background: #f6f8fc;
+            border-radius: 9px;
+            padding: 12px 8px;
+            text-align: center;
+        }
+
+        .complaint-stat strong {
+            display: block;
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .complaint-stat small {
+            font-size: 9px;
+            color: #7e8ca2;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 55px 15px;
+        }
+
+        .empty-state i {
+            font-size: 42px;
+            color: #b7c8dc;
+            margin-bottom: 17px;
+        }
+
+        .empty-state h4 {
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .empty-state p {
+            font-size: 12px;
+            color: #8996a9;
+        }
+
+        .footer {
+            text-align: center;
+            color: #8996a9;
+            font-size: 11px;
+            padding: 15px;
+        }
+
+        @media(max-width: 1000px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 768px) {
+            .sidebar {
+                width: 70px;
+                padding: 20px 9px;
+            }
+
+            .brand {
+                font-size: 0;
+                text-align: center;
+                padding: 0;
+            }
+
+            .brand span {
+                font-size: 22px;
+            }
+
+            .sidebar a {
+                justify-content: center;
+                font-size: 0;
+                padding: 14px 5px;
+            }
+
+            .sidebar a i {
+                font-size: 17px;
+            }
+
+            .admin-label {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 70px;
+                padding: 18px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .complaint-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .page-heading h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+
+    <div class="brand">
+        <i class="fas fa-landmark"></i> Jan<span>Nigrani</span>
+    </div>
+
+    <div class="admin-label">ADMINISTRATION</div>
+
+    <a th:href="@{/dashboard}">
+        <i class="fas fa-chart-pie"></i> Dashboard
+    </a>
+
+    <a th:href="@{/admin/complaints}">
+        <i class="fas fa-file-alt"></i> Manage Complaints
+    </a>
+
+    <a th:href="@{/admin/departments}" class="active">
+        <i class="fas fa-building"></i> Departments
+    </a>
+
+    <a th:href="@{/admin/map}">
+        <i class="fas fa-map-marked-alt"></i> Complaint Map
+    </a>
+
+    <a th:href="@{/admin/analytics}">
+        <i class="fas fa-chart-line"></i> Analytics & Reports
+    </a>
+
+    <div class="sidebar-bottom">
+
+        <a th:href="@{/}">
+            <i class="fas fa-globe"></i> Public Website
+        </a>
+
+        <form th:action="@{/logout}" method="post" style="margin: 0;">
+            <button type="submit"
+                    style="background: none; border: none; color: inherit;
+                   width: 100%; text-align: left; padding: 10px;
+                   cursor: pointer;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </form>
+
+    </div>
+
+</aside>
+
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+    <div class="topbar">
+
+        <div class="page-heading">
+            <h1>Department Management</h1>
+            <p>Monitor department officers and their complaint performance.</p>
+        </div>
+
+        <div class="admin-badge">
+            <i class="fas fa-user-shield"></i> ADMIN
+        </div>
+
+    </div>
+
+    <!-- ADD NEW DEPARTMENT OFFICER -->
+    <section class="section-card">
+
+        <div class="section-header">
+            <div>
+                <h3>
+                    <i class="fas fa-user-plus me-2 text-primary"></i>
+                    Add New Department Officer
+                </h3>
+                <p>Create a new department login account.</p>
+            </div>
+        </div>
+
+        <!-- SUCCESS MESSAGE -->
+        <div th:if="${successMessage}"
+             class="alert alert-success"
+             th:text="${successMessage}">
+        </div>
+
+        <!-- ERROR MESSAGE -->
+        <div th:if="${errorMessage}"
+             class="alert alert-danger"
+             th:text="${errorMessage}">
+        </div>
+
+        <form th:action="@{/admin/departments/add}"
+              method="post">
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">
+                        Full Name *
+                    </label>
+                    <input type="text"
+                           name="fullName"
+                           class="form-control"
+                           placeholder="Enter officer full name"
+                           maxlength="100"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">
+                        Username *
+                    </label>
+                    <input type="text"
+                           name="username"
+                           class="form-control"
+                           placeholder="Create username"
+                           maxlength="100"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">
+                        Email Address *
+                    </label>
+                    <input type="email"
+                           name="email"
+                           class="form-control"
+                           placeholder="officer@example.com"
+                           maxlength="150"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">
+                        Phone Number
+                    </label>
+                    <input type="tel"
+                           name="phone"
+                           class="form-control"
+                           placeholder="Enter phone number"
+                           maxlength="15">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">
+                        Login Password *
+                    </label>
+                    <input type="password"
+                           name="password"
+                           class="form-control"
+                           placeholder="Create password"
+                           minlength="6"
+                           required>
+                </div>
+
+                <div class="col-12">
+                    <button type="submit"
+                            class="btn btn-primary px-4">
+                        <i class="fas fa-user-plus me-2"></i>
+                        Create Department Officer
+                    </button>
+                </div>
+
+            </div>
+        </form>
+
+    </section>
+
+
+    <!-- WELCOME BANNER -->
+    <section class="welcome-banner">
+
+        <h2>
+            <i class="fas fa-building me-2"></i>
+            Department Overview
+        </h2>
+
+        <p>
+            Manage department performance, monitor assigned complaints
+            and review officer information from one place.
+        </p>
+
+    </section>
+
+
+    <!-- STATISTICS -->
+    <section class="stats-grid">
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+                <p>Total Departments</p>
+                <div class="stat-icon blue">
+                    <i class="fas fa-building"></i>
+                </div>
+            </div>
+
+            <h3 th:text="${totalDepartments}">0</h3>
+            <p>Registered department accounts</p>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+                <p>Active Departments</p>
+                <div class="stat-icon green">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+            </div>
+
+            <h3 th:text="${activeDepartments}">0</h3>
+            <p>Currently enabled accounts</p>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+                <p>Disabled Departments</p>
+                <div class="stat-icon red">
+                    <i class="fas fa-ban"></i>
+                </div>
+            </div>
+
+            <h3 th:text="${disabledDepartments}">0</h3>
+            <p>Currently disabled accounts</p>
+
+        </div>
+
+    </section>
+
+
+    <!-- DEPARTMENT LIST -->
+    <section class="section-card">
+
+        <div class="section-header">
+
+            <div>
+                <h3>
+                    <i class="fas fa-users me-2 text-primary"></i>
+                    Registered Department Officers
+                </h3>
+
+                <p>Department-wise complaint statistics and contact details.</p>
+            </div>
+
+            <span class="badge text-bg-primary"
+                  th:text="${totalDepartments} + ' Departments'">
+                0 Departments
+            </span>
+
+        </div>
+
+
+        <!-- DEPARTMENT CARDS -->
+        <div th:if="${not #lists.isEmpty(departmentStats)}">
+
+            <div class="department-card"
+                 th:each="stats : ${departmentStats}">
+
+                <div class="officer-header">
+
+                    <div class="officer-info">
+
+                        <div class="officer-avatar">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+
+                        <div>
+                            <h4 th:text="${stats.department.fullName}">
+                                Department Officer
+                            </h4>
+
+                            <p>
+                                Username:
+                                <span th:text="${stats.department.username}">
+                                    department
+                                </span>
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <span th:if="${stats.department.enabled}"
+                          class="status active">
+                        <i class="fas fa-check-circle"></i> ACTIVE
+                    </span>
+
+                    <span th:unless="${stats.department.enabled}"
+                          class="status disabled">
+                        <i class="fas fa-ban"></i> DISABLED
+                    </span>
+
+                </div>
+
+
+                <!-- CONTACT DETAILS -->
+                <div class="contact-details">
+
+                    <span>
+                        <i class="fas fa-envelope"></i>
+                        <span th:text="${stats.department.email}">
+                            officer@example.com
+                        </span>
+                    </span>
+
+                    <span>
+                        <i class="fas fa-phone"></i>
+                        <span th:text="${stats.department.phone != null
+                            ? stats.department.phone : 'Not Available'}">
+                            Not Available
+                        </span>
+                    </span>
+
+                </div>
+
+
+                <!-- OFFICER ACTION BUTTONS -->
+                <div class="d-flex flex-wrap gap-2 mb-3">
+
+                    <button type="button"
+                            class="btn btn-sm btn-primary"
+                            data-bs-toggle="modal"
+                            th:attr="data-bs-target='#editDepartment' + ${stats.department.id}">
+                        <i class="fas fa-edit me-1"></i>
+                        Edit Officer
+                    </button>
+
+                    <form th:action="@{/admin/departments/{id}/toggle(id=${stats.department.id})}"
+                          method="post">
+
+                        <button type="submit"
+                                class="btn btn-sm"
+                                th:classappend="${stats.department.enabled} ? ' btn-outline-danger' : ' btn-outline-success'"
+                                th:onclick="${stats.department.enabled} ? 'return confirm(\'Disable this officer account?\')' : 'return confirm(\'Enable this officer account?\')'">
+
+                            <i class="fas"
+                               th:classappend="${stats.department.enabled} ? ' fa-ban' : ' fa-check'"></i>
+
+                            <span th:text="${stats.department.enabled} ? 'Disable Account' : 'Enable Account'">
+                                Disable Account
+                            </span>
+
+                        </button>
+                    </form>
+
+                </div>
+
+                <!-- EDIT DEPARTMENT MODAL -->
+                <div class="modal fade"
+                     th:id="'editDepartment' + ${stats.department.id}"
+                     tabindex="-1"
+                     aria-hidden="true">
+
+                    <div class="modal-dialog modal-dialog-centered">
+
+                        <div class="modal-content">
+
+                            <div class="modal-header">
+                                <h5 class="modal-title">
+                                    <i class="fas fa-user-edit me-2"></i>
+                                    Edit Department Officer
+                                </h5>
+
+                                <button type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="modal">
+                                </button>
+                            </div>
+
+                            <form th:action="@{/admin/departments/{id}/update(id=${stats.department.id})}"
+                                  method="post">
+
+                                <div class="modal-body">
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Full Name</label>
+                                        <input type="text"
+                                               name="fullName"
+                                               class="form-control"
+                                               th:value="${stats.department.fullName}"
+                                               required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Email Address</label>
+                                        <input type="email"
+                                               name="email"
+                                               class="form-control"
+                                               th:value="${stats.department.email}"
+                                               required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Phone Number</label>
+                                        <input type="tel"
+                                               name="phone"
+                                               class="form-control"
+                                               th:value="${stats.department.phone}">
+                                    </div>
+
+                                </div>
+
+                                <div class="modal-footer">
+
+                                    <button type="button"
+                                            class="btn btn-light"
+                                            data-bs-dismiss="modal">
+                                        Cancel
+                                    </button>
+
+                                    <button type="submit"
+                                            class="btn btn-primary">
+                                        <i class="fas fa-save me-1"></i>
+                                        Save Changes
+                                    </button>
+
+                                </div>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <!-- COMPLAINT STATISTICS -->
+                <div class="complaint-stats">
+
+                    <div class="complaint-stat">
+                        <strong th:text="${stats.totalAssigned}">0</strong>
+                        <small>Total Assigned</small>
+                    </div>
+
+                    <div class="complaint-stat">
+                        <strong class="text-warning"
+                                th:text="${stats.pendingCount}">0</strong>
+                        <small>Pending</small>
+                    </div>
+
+                    <div class="complaint-stat">
+                        <strong class="text-primary"
+                                th:text="${stats.inProgressCount}">0</strong>
+                        <small>In Progress</small>
+                    </div>
+
+                    <div class="complaint-stat">
+                        <strong class="text-success"
+                                th:text="${stats.resolvedCount}">0</strong>
+                        <small>Resolved</small>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- EMPTY STATE -->
+        <div class="empty-state"
+             th:if="${#lists.isEmpty(departmentStats)}">
+
+            <i class="fas fa-building"></i>
+
+            <h4>No Departments Found</h4>
+
+            <p>
+                No department accounts are registered in the system yet.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        © 2026 JanNigrani | Public Grievance Management System
+        <br>
+        Transparent Governance. Responsible Administration.
+    </footer>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>

@@ -1,0 +1,509 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Complaint | JanNigrani</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+
+        body {
+            background: #f4f7fc;
+            color: #172b4d;
+        }
+
+        .navbar {
+            background: #102747;
+            padding: 17px 0;
+        }
+
+        .brand {
+            color: white;
+            font-size: 23px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .brand span { color: #38bdf8; }
+
+        .back-btn {
+            border: 1px solid rgba(255,255,255,.45);
+            color: white;
+            border-radius: 9px;
+            padding: 9px 16px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .back-btn:hover {
+            background: white;
+            color: #102747;
+        }
+
+        .page-heading {
+            margin: 38px 0 22px;
+        }
+
+        .page-heading h1 {
+            font-size: 29px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .page-heading p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 18px;
+            padding: 32px;
+            box-shadow: 0 8px 35px rgba(20, 45, 80, .07);
+            border: 1px solid #e9eef5;
+        }
+
+        .section-title {
+            font-size: 17px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .section-subtitle {
+            font-size: 12px;
+            color: #8492a6;
+            margin-bottom: 23px;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #344563;
+            margin-bottom: 8px;
+        }
+
+        .form-control, .form-select {
+            border: 1px solid #dce4ef;
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 13px;
+            color: #263b59;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #3182ce;
+            box-shadow: 0 0 0 3px rgba(49,130,206,.12);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 130px;
+        }
+
+        .upload-box {
+            background: #f8faff;
+            border: 1px dashed #b7c7dc;
+            border-radius: 13px;
+            padding: 20px;
+            height: 100%;
+            transition: .2s;
+        }
+
+        .upload-box:hover {
+            border-color: #3182ce;
+            background: #f1f7ff;
+        }
+
+        .upload-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            background: #e5f1ff;
+            color: #2472bd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 13px;
+            font-size: 18px;
+        }
+
+        .upload-help {
+            font-size: 11px;
+            color: #8492a6;
+            display: block;
+            margin-top: 9px;
+        }
+
+        .main-btn {
+            background: linear-gradient(120deg, #1765b5, #1686cf);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 23px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .main-btn:hover {
+            color: white;
+            background: #12579d;
+        }
+
+        .cancel-btn {
+            border-radius: 10px;
+            padding: 12px 23px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .info-panel {
+            background: #edf6ff;
+            border: 1px solid #d7eaff;
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 12px;
+            color: #315c83;
+            line-height: 1.7;
+        }
+
+        .gps-panel {
+            background: #f5faff;
+            border: 1px solid #dceafa;
+            border-radius: 13px;
+            padding: 20px;
+        }
+
+        .gps-btn {
+            background: #e5f1ff;
+            color: #1765b5;
+            border: 1px solid #b9d7f5;
+            border-radius: 9px;
+            padding: 11px 17px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .gps-btn:hover {
+            background: #d5eaff;
+        }
+
+        .gps-status {
+            font-size: 12px;
+            margin-top: 12px;
+            color: #64748b;
+        }
+
+        .footer {
+            color: #8795a8;
+            font-size: 11px;
+            text-align: center;
+            padding: 25px 0;
+        }
+
+        @media(max-width: 576px) {
+            .form-card { padding: 21px; }
+            .page-heading h1 { font-size: 24px; }
+            .back-btn { font-size: 11px; padding: 8px 10px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a th:href="@{ / }" class="brand">
+            <i class="fa-solid fa-shield-halved me-2"></i>Jan<span>Nigrani</span>
+        </a>
+
+        <a th:href="@{/dashboard}" class="back-btn">
+            <i class="fa-solid fa-arrow-left me-2"></i>Dashboard
+        </a>
+    </div>
+</nav>
+
+<div class="container pb-4">
+
+    <div class="page-heading">
+        <div class="text-primary small fw-bold mb-2">
+            <i class="fa-solid fa-file-circle-plus me-2"></i>CITIZEN SERVICES
+        </div>
+
+        <h1>Submit a Complaint</h1>
+        <p>Report your civic issue and help us make your community better.</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+            <div class="form-card">
+
+                <div class="d-flex align-items-center mb-4">
+                    <div class="upload-icon me-3 mb-0">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                    </div>
+
+                    <div>
+                        <h5 class="section-title mb-1">Complaint Information</h5>
+                        <p class="section-subtitle mb-0">Enter the details of your problem below.</p>
+                    </div>
+                </div>
+
+                <div th:if="${errorMessage}"
+                     class="alert alert-danger rounded-3"
+                     th:text="${errorMessage}">
+                </div>
+
+                <form th:action="@{/complaints/submit}"
+                      method="post"
+                      enctype="multipart/form-data">
+
+                    <div class="row g-4">
+
+                        <div class="col-12">
+                            <label class="form-label">Complaint Title *</label>
+                            <input type="text"
+                                   name="title"
+                                   class="form-control"
+                                   placeholder="Example: Damaged road near main market"
+                                   maxlength="150"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Complaint Category *</label>
+                            <select name="category" class="form-select" required>
+                                <option value="">Select Category</option>
+                                <option value="Road and Infrastructure">Road and Infrastructure</option>
+                                <option value="Water Supply">Water Supply</option>
+                                <option value="Electricity">Electricity</option>
+                                <option value="Sanitation and Garbage">Sanitation and Garbage</option>
+                                <option value="Street Lights">Street Lights</option>
+                                <option value="Public Health">Public Health</option>
+                                <option value="Education">Education</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Issue Location *</label>
+                            <input type="text"
+                                   name="location"
+                                   class="form-control"
+                                   placeholder="Enter area, city or address"
+                                   maxlength="255"
+                                   required>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Complaint Description *</label>
+                            <textarea name="description"
+                                      class="form-control"
+                                      rows="5"
+                                      placeholder="Describe the issue, when it started and how it affects the area..."
+                                      required></textarea>
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- GPS LOCATION SECTION -->
+                    <div class="mb-4">
+                        <h5 class="section-title">
+                            <i class="fa-solid fa-location-dot text-primary me-2"></i>
+                            GPS Location
+                        </h5>
+
+                        <p class="section-subtitle">
+                            You can optionally share the exact location of the issue.
+                            Your browser will ask for permission.
+                        </p>
+
+                        <div class="gps-panel">
+
+                            <button type="button"
+                                    class="gps-btn"
+                                    id="getLocationBtn">
+                                <i class="fa-solid fa-crosshairs me-2"></i>
+                                Get Current Location
+                            </button>
+
+                            <div id="gpsStatus" class="gps-status" aria-live="polite">
+                                Location not captured. This step is optional.
+                            </div>
+
+                            <div class="row g-3 mt-2" id="coordinatesBox" style="display:none;">
+                                <div class="col-md-6">
+                                    <label class="form-label">Latitude</label>
+                                    <input type="text"
+                                           id="latitudeDisplay"
+                                           class="form-control"
+                                           readonly>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Longitude</label>
+                                    <input type="text"
+                                           id="longitudeDisplay"
+                                           class="form-control"
+                                           readonly>
+                                </div>
+                            </div>
+
+                            <input type="hidden" name="latitude" id="latitude">
+                            <input type="hidden" name="longitude" id="longitude">
+
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="mb-4">
+                        <h5 class="section-title">
+                            <i class="fa-solid fa-paperclip text-primary me-2"></i>
+                            Supporting Evidence
+                        </h5>
+
+                        <p class="section-subtitle">
+                            Upload photographs or videos to help authorities understand your complaint. Both are optional.
+                        </p>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <div class="upload-box">
+                                    <div class="upload-icon">
+                                        <i class="fa-regular fa-image"></i>
+                                    </div>
+
+                                    <label class="form-label">Complaint Photo</label>
+                                    <input type="file"
+                                           name="photo"
+                                           class="form-control"
+                                           accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+
+                                    <span class="upload-help">
+                                        JPG, JPEG, PNG or WEBP · Maximum 10 MB
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="upload-box">
+                                    <div class="upload-icon">
+                                        <i class="fa-solid fa-video"></i>
+                                    </div>
+
+                                    <label class="form-label">Complaint Video</label>
+                                    <input type="file"
+                                           name="video"
+                                           class="form-control"
+                                           accept=".mp4,.webm,.mov,video/mp4,video/webm,video/quicktime">
+
+                                    <span class="upload-help">
+                                        MP4, WEBM or MOV · Maximum 50 MB
+                                    </span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="info-panel mb-4">
+                        <i class="fa-solid fa-circle-info me-2"></i>
+                        Please provide correct information. Upload only evidence related to your complaint. GPS sharing is optional. Your complaint will be submitted to the concerned authorities.
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn main-btn">
+                            <i class="fa-solid fa-paper-plane me-2"></i>Submit Complaint
+                        </button>
+
+                        <a th:href="@{/dashboard}" class="btn btn-outline-secondary cancel-btn">
+                            Cancel
+                        </a>
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+
+    <div class="footer">
+        © 2026 JanNigrani · Citizen Grievance Redressal Portal
+    </div>
+
+</div>
+
+<script>
+    const getLocationBtn = document.getElementById("getLocationBtn");
+    const gpsStatus = document.getElementById("gpsStatus");
+
+    getLocationBtn.addEventListener("click", function () {
+
+        if (!navigator.geolocation) {
+            gpsStatus.textContent = "Your browser does not support GPS location.";
+            return;
+        }
+
+        gpsStatus.textContent = "Requesting your location permission...";
+
+        getLocationBtn.disabled = true;
+
+        navigator.geolocation.getCurrentPosition(
+
+            function (position) {
+
+                const latitude = position.coords.latitude;
+                const longitude = position.coords.longitude;
+
+                document.getElementById("latitude").value = latitude;
+                document.getElementById("longitude").value = longitude;
+
+                document.getElementById("latitudeDisplay").value = latitude;
+                document.getElementById("longitudeDisplay").value = longitude;
+
+                document.getElementById("coordinatesBox").style.display = "flex";
+
+                gpsStatus.textContent = "Location captured successfully. Coordinates will be submitted with your complaint.";
+
+                getLocationBtn.disabled = false;
+            },
+
+            function (error) {
+
+                let message = "Unable to get your location.";
+
+                if (error.code === error.PERMISSION_DENIED) {
+                    message = "Location permission denied. You can still submit your complaint without GPS.";
+                } else if (error.code === error.POSITION_UNAVAILABLE) {
+                    message = "Location information is unavailable. Please try again.";
+                } else if (error.code === error.TIMEOUT) {
+                    message = "Location request timed out. Please try again.";
+                }
+
+                gpsStatus.textContent = message;
+                getLocationBtn.disabled = false;
+            },
+
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            }
+        );
+    });
+</script>
+
+</body>
+</html>

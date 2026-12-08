@@ -1,0 +1,403 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Complaints | JanNigrani</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+
+        body {
+            background: #f4f7fc;
+            color: #172b4d;
+        }
+
+        .navbar {
+            background: #102747;
+            padding: 17px 0;
+        }
+
+        .brand {
+            color: white;
+            font-size: 23px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .brand span { color: #38bdf8; }
+
+        .back-btn {
+            border: 1px solid rgba(255,255,255,.45);
+            color: white;
+            border-radius: 9px;
+            padding: 9px 16px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .back-btn:hover {
+            background: white;
+            color: #102747;
+        }
+
+        .page-heading {
+            margin: 38px 0 23px;
+        }
+
+        .page-heading h1 {
+            font-size: 29px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .page-heading p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 17px;
+            padding: 26px;
+            box-shadow: 0 8px 35px rgba(20,45,80,.06);
+            border: 1px solid #e9eef5;
+        }
+
+        .section-title {
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .section-subtitle {
+            color: #8492a6;
+            font-size: 12px;
+        }
+
+        .new-btn {
+            background: linear-gradient(120deg, #1765b5, #1686cf);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            padding: 11px 17px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .new-btn:hover {
+            color: white;
+            background: #12579d;
+        }
+
+        .table {
+            font-size: 12px;
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background: #f5f8fc;
+            color: #64748b;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            padding: 15px 12px;
+            white-space: nowrap;
+            border-bottom: 1px solid #e7edf5;
+        }
+
+        .table tbody td {
+            padding: 16px 12px;
+            color: #475569;
+            border-color: #edf1f6;
+            vertical-align: middle;
+        }
+
+        .table tbody tr:hover {
+            background: #f8fbff;
+        }
+
+        .complaint-number {
+            color: #1765b5;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .complaint-title {
+            color: #263b59;
+            font-weight: 700;
+            min-width: 130px;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .SUBMITTED { background: #e3f2fd; color: #1565c0; }
+        .UNDER_REVIEW { background: #fff3cd; color: #856404; }
+        .ASSIGNED { background: #e0e7ff; color: #3730a3; }
+        .IN_PROGRESS { background: #cff4fc; color: #055160; }
+        .RESOLVED { background: #d1e7dd; color: #0f5132; }
+        .REJECTED { background: #f8d7da; color: #842029; }
+
+        .evidence-link {
+            display: inline-block;
+            margin: 2px;
+            border-radius: 7px;
+            font-size: 10px;
+            padding: 5px 8px;
+        }
+
+        .track-btn {
+            border: 1px solid #1765b5;
+            color: #1765b5;
+            border-radius: 7px;
+            padding: 6px 11px;
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .track-btn:hover {
+            background: #1765b5;
+            color: white;
+        }
+
+        .empty-state {
+            padding: 45px 15px !important;
+            color: #8492a6 !important;
+        }
+
+        .empty-state i {
+            font-size: 32px;
+            color: #a9bdd4;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .footer {
+            color: #8795a8;
+            font-size: 11px;
+            text-align: center;
+            padding: 25px 0;
+        }
+
+        @media(max-width: 576px) {
+            .content-card { padding: 17px; }
+            .page-heading h1 { font-size: 24px; }
+            .back-btn { font-size: 11px; padding: 8px 10px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a th:href="@{/}" class="brand">
+            <i class="fa-solid fa-shield-halved me-2"></i>Jan<span>Nigrani</span>
+        </a>
+
+        <a th:href="@{/dashboard}" class="back-btn">
+            <i class="fa-solid fa-arrow-left me-2"></i>Dashboard
+        </a>
+    </div>
+</nav>
+
+<div class="container pb-4">
+
+    <div class="page-heading">
+        <div class="text-primary small fw-bold mb-2">
+            <i class="fa-solid fa-folder-open me-2"></i>CITIZEN SERVICES
+        </div>
+
+        <h1>My Complaints</h1>
+
+        <p>Track your submitted complaints and stay updated on their progress.</p>
+    </div>
+
+    <div class="content-card">
+
+        <div th:if="${successMessage}"
+             class="alert alert-success rounded-3"
+             th:text="${successMessage}">
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+            <div>
+                <h5 class="section-title mb-1">
+                    <i class="fa-solid fa-list-check text-primary me-2"></i>
+                    Complaint History
+                </h5>
+
+                <p class="section-subtitle mb-0">
+                    All complaints submitted by you.
+                </p>
+            </div>
+
+            <a th:href="@{/complaints/new}" class="new-btn">
+                <i class="fa-solid fa-plus me-2"></i>Submit New Complaint
+            </a>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+                <tr>
+                    <th>Complaint Number</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Submitted On</th>
+                    <th>Evidence</th>
+                    <th>Action</th>
+                    <th>Resolution Remarks</th>
+                    <th>Feedback</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="complaint : ${complaints}">
+
+                    <td>
+                <span class="complaint-number"
+                      th:text="${complaint.complaintNumber}"></span>
+                    </td>
+
+                    <td>
+                <span class="complaint-title"
+                      th:text="${complaint.title}"></span>
+                    </td>
+
+                    <td th:text="${complaint.category}"></td>
+
+                    <td th:text="${complaint.location}"></td>
+
+                    <td>
+                <span class="status"
+                      th:classappend="${complaint.status}"
+                      th:text="${complaint.status}">
+                </span>
+                    </td>
+
+                    <td class="text-nowrap"
+                        th:text="${#temporals.format(complaint.createdAt, 'dd-MM-yyyy HH:mm')}">
+                    </td>
+
+                    <td>
+                        <a th:if="${complaint.photoPath != null}"
+                           th:href="@{/complaints/evidence/{id}/photo(id=${complaint.id})}"
+                           target="_blank"
+                           class="btn btn-sm btn-outline-success evidence-link">
+                            <i class="fa-regular fa-image me-1"></i>Photo
+                        </a>
+
+                        <a th:if="${complaint.videoPath != null}"
+                           th:href="@{/complaints/evidence/{id}/video(id=${complaint.id})}"
+                           target="_blank"
+                           class="btn btn-sm btn-outline-info evidence-link">
+                            <i class="fa-solid fa-video me-1"></i>Video
+                        </a>
+
+                        <span th:if="${complaint.photoPath == null and complaint.videoPath == null}"
+                              class="text-muted small">
+                    No evidence
+                </span>
+                    </td>
+
+                    <td>
+                        <a th:href="@{/complaints/track(complaintNumber=${complaint.complaintNumber})}"
+                           class="track-btn">
+                            <i class="fa-solid fa-location-crosshairs me-1"></i>Track
+                        </a>
+                    </td>
+
+                    <td>
+                <span th:if="${complaint.resolutionRemarks != null and !#strings.isEmpty(complaint.resolutionRemarks)}"
+                      th:text="${complaint.resolutionRemarks}">
+                </span>
+
+                        <span th:unless="${complaint.resolutionRemarks != null and !#strings.isEmpty(complaint.resolutionRemarks)}"
+                              class="text-muted small">
+                    Not available
+                </span>
+                    </td>
+
+                    <td>
+                        <form th:if="${complaint.status.name() == 'RESOLVED' and !feedbackSubmitted.get(complaint.id)}"
+                              th:action="@{/feedback/submit/{id}(id=${complaint.id})}"
+                              method="post">
+
+                            <select name="rating" class="form-select form-select-sm mb-2" required>
+                                <option value="">Select Rating</option>
+                                <option value="5">5 - Excellent</option>
+                                <option value="4">4 - Very Good</option>
+                                <option value="3">3 - Good</option>
+                                <option value="2">2 - Poor</option>
+                                <option value="1">1 - Very Poor</option>
+                            </select>
+
+                            <textarea name="comment"
+                                      class="form-control form-control-sm mb-2"
+                                      placeholder="Your feedback..." rows="2"></textarea>
+
+                            <button type="submit" class="btn btn-sm btn-primary">
+                                Submit
+                            </button>
+                        </form>
+
+                        <span th:if="${feedbackSubmitted.get(complaint.id)}"
+                              class="badge bg-success">
+                    Feedback Submitted
+                </span>
+
+                        <span th:if="${complaint.status.name() != 'RESOLVED'}"
+                              class="text-muted small">
+                    Available after resolution
+                </span>
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(complaints)}">
+                    <td colspan="10" class="text-center empty-state">
+                        <i class="fa-regular fa-folder-open"></i>
+                        <strong class="d-block mb-2">No Complaints Found</strong>
+                        You have not submitted any complaints yet.
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <div class="footer">
+        © 2026 JanNigrani · Citizen Grievance Redressal Portal
+    </div>
+
+</div>
+
+</body>
+</html>

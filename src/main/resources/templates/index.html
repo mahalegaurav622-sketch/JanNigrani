@@ -1,0 +1,712 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>JanNigrani | Public Grievance Portal</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+          rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f7f9fc;
+            color: #172b4d;
+        }
+
+        /* Navbar */
+
+        .navbar {
+            background: #ffffff;
+            padding: 18px 0;
+            box-shadow: 0 3px 20px rgba(0,0,0,0.04);
+        }
+
+        .navbar-brand {
+            font-size: 25px;
+            font-weight: 800;
+            color: #123b69 !important;
+            letter-spacing: -1px;
+        }
+
+        .brand-icon {
+            display: inline-flex;
+            width: 38px;
+            height: 38px;
+            background: #e8f4ff;
+            color: #1476c6;
+            border-radius: 11px;
+            align-items: center;
+            justify-content: center;
+            margin-right: 8px;
+        }
+
+        .nav-link {
+            color: #52647e;
+            font-weight: 600;
+            margin: 0 10px;
+        }
+
+        .nav-link:hover {
+            color: #1476c6;
+        }
+
+        .btn-login {
+            border: 1px solid #dce5ef;
+            color: #123b69;
+            border-radius: 9px;
+            padding: 10px 22px;
+            font-weight: 600;
+        }
+
+        .btn-register {
+            background: #1476c6;
+            color: white;
+            border-radius: 9px;
+            padding: 11px 23px;
+            font-weight: 600;
+            border: none;
+        }
+
+        .btn-register:hover,
+        .primary-btn:hover {
+            background: #0e5fa4;
+            color: white;
+        }
+
+        /* Hero */
+
+        .hero {
+            background: linear-gradient(125deg, #102e53, #145d96, #1683b8);
+            color: white;
+            padding: 100px 0 110px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            width: 430px;
+            height: 430px;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 50%;
+            right: -100px;
+            top: -150px;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border: 1px solid rgba(255,255,255,0.10);
+            border-radius: 50%;
+            right: 100px;
+            bottom: -200px;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-label {
+            display: inline-block;
+            background: rgba(255,255,255,0.13);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 30px;
+            padding: 9px 17px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 {
+            font-size: clamp(38px, 5vw, 61px);
+            line-height: 1.16;
+            font-weight: 800;
+            letter-spacing: -2px;
+        }
+
+        .hero h1 span {
+            color: #75d5ff;
+        }
+
+        .hero p {
+            font-size: 17px;
+            line-height: 1.8;
+            color: #dcecff;
+            max-width: 600px;
+            margin-top: 22px;
+        }
+
+        .primary-btn {
+            background: #ffffff;
+            color: #145d96;
+            border-radius: 10px;
+            padding: 15px 25px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-block;
+            transition: 0.2s;
+        }
+
+        .primary-btn:hover {
+            background: #eaf5ff;
+            color: #123b69;
+        }
+
+        .secondary-btn {
+            border: 1px solid rgba(255,255,255,0.55);
+            color: white;
+            border-radius: 10px;
+            padding: 14px 25px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: 0.2s;
+        }
+
+        .secondary-btn:hover {
+            background: rgba(255,255,255,0.12);
+            color: white;
+        }
+
+        .hero-note {
+            margin-top: 25px;
+            color: #d4e8fa;
+            font-size: 13px;
+        }
+
+        /* Information Strip */
+
+        .info-strip {
+            margin-top: -38px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .info-box {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 35px rgba(20,50,90,0.09);
+            height: 100%;
+        }
+
+        .info-box i {
+            font-size: 25px;
+            color: #1476c6;
+            margin-bottom: 13px;
+        }
+
+        .info-box h5 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .info-box p {
+            color: #74839a;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        /* Sections */
+
+        .section {
+            padding: 90px 0;
+        }
+
+        .section-label {
+            color: #1476c6;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .section-heading {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-top: 12px;
+        }
+
+        .section-description {
+            color: #74839a;
+            max-width: 650px;
+            margin: 15px auto 0;
+            line-height: 1.8;
+        }
+
+        /* Service Cards */
+
+        .service-card {
+            background: white;
+            border: 1px solid #edf1f6;
+            border-radius: 17px;
+            padding: 32px 27px;
+            height: 100%;
+            transition: 0.3s;
+        }
+
+        .service-card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 15px 35px rgba(20,50,90,0.09);
+        }
+
+        .service-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 15px;
+            background: #eaf4ff;
+            color: #1476c6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            margin-bottom: 23px;
+        }
+
+        .service-card h4 {
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .service-card p {
+            color: #74839a;
+            font-size: 14px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        /* How It Works */
+
+        .process-section {
+            background: #eef5fc;
+        }
+
+        .process-card {
+            background: white;
+            padding: 30px 22px;
+            border-radius: 15px;
+            height: 100%;
+            text-align: center;
+        }
+
+        .process-number {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #1476c6;
+            color: white;
+            font-size: 19px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+
+        .process-card h5 {
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .process-card p {
+            color: #74839a;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* CTA */
+
+        .cta-section {
+            background: #123b69;
+            padding: 65px 20px;
+            color: white;
+            text-align: center;
+        }
+
+        .cta-section h2 {
+            font-size: 34px;
+            font-weight: 800;
+        }
+
+        .cta-section p {
+            color: #d1e4f5;
+            margin: 15px 0 25px;
+        }
+
+        /* Footer */
+
+        footer {
+            background: #0c2442;
+            color: #b9c9dc;
+            padding: 35px 0;
+            font-size: 13px;
+        }
+
+        footer strong {
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                padding: 75px 0 90px;
+                text-align: center;
+            }
+
+            .hero h1 {
+                letter-spacing: -1px;
+            }
+
+            .hero p {
+                font-size: 15px;
+            }
+
+            .section {
+                padding: 65px 0;
+            }
+
+            .section-heading {
+                font-size: 29px;
+            }
+
+            .navbar .container {
+                gap: 12px;
+            }
+
+            .btn-login,
+            .btn-register {
+                padding: 8px 12px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+
+        <a class="navbar-brand" th:href="@{/}">
+            <span class="brand-icon">
+                <i class="fa-solid fa-building-columns"></i>
+            </span>
+            JanNigrani
+        </a>
+
+        <div class="d-flex align-items-center gap-2">
+            <a th:href="@{/login}" class="btn btn-login">
+                Login
+            </a>
+
+            <a th:href="@{/register}" class="btn btn-register">
+                Register
+            </a>
+        </div>
+
+    </div>
+</nav>
+
+<!-- Hero Section -->
+
+<section class="hero">
+
+    <div class="container hero-content">
+
+        <div class="row align-items-center">
+
+            <div class="col-lg-9">
+
+                <div class="hero-label">
+                    <i class="fa-solid fa-shield-halved me-2"></i>
+                    Public Grievance Management Platform
+                </div>
+
+                <h1>
+                    Your Voice Matters.<br>
+                    <span>Your City, Your Responsibility.</span>
+                </h1>
+
+                <p>
+                    A simple and transparent digital platform to report
+                    public issues, submit complaints and track their
+                    resolution. Together, let's build a better community.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3 mt-4 justify-content-center justify-content-lg-start">
+
+                    <a th:href="@{/register}" class="primary-btn">
+                        Submit a Complaint
+                        <i class="fa-solid fa-arrow-right ms-2"></i>
+                    </a>
+
+                    <a th:href="@{/complaints/track}" class="secondary-btn">
+                        <i class="fa-solid fa-magnifying-glass me-2"></i>
+                        Track Complaint
+                    </a>
+
+                </div>
+
+                <div class="hero-note">
+                    <i class="fa-solid fa-lock me-2"></i>
+                    Secure platform · Transparent process · Citizen focused
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Information Strip -->
+
+<section class="container info-strip">
+
+    <div class="row g-3">
+
+        <div class="col-md-4">
+            <div class="info-box">
+                <i class="fa-solid fa-file-circle-plus"></i>
+                <h5>Easy Complaint Registration</h5>
+                <p>Report public issues through a simple online process.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="info-box">
+                <i class="fa-solid fa-location-dot"></i>
+                <h5>Transparent Tracking</h5>
+                <p>Follow the progress of your submitted complaints.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="info-box">
+                <i class="fa-solid fa-people-group"></i>
+                <h5>Better Public Services</h5>
+                <p>Connect citizens with the responsible departments.</p>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Services -->
+
+<section class="section">
+
+    <div class="container">
+
+        <div class="text-center mb-5">
+            <div class="section-label">What We Offer</div>
+
+            <h2 class="section-heading">
+                Making Public Services Better
+            </h2>
+
+            <p class="section-description">
+                JanNigrani helps citizens report issues and stay informed
+                about the progress of their complaints.
+            </p>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="service-card">
+
+                    <div class="service-icon">
+                        <i class="fa-solid fa-file-pen"></i>
+                    </div>
+
+                    <h4>Submit Complaints</h4>
+
+                    <p>
+                        Register complaints about roads, water supply,
+                        sanitation and other public services.
+                    </p>
+
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="service-card">
+
+                    <div class="service-icon">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+
+                    <h4>Track Progress</h4>
+
+                    <p>
+                        Check the current status of your complaint
+                        using your complaint reference number.
+                    </p>
+
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="service-card">
+
+                    <div class="service-icon">
+                        <i class="fa-solid fa-building-user"></i>
+                    </div>
+
+                    <h4>Department Coordination</h4>
+
+                    <p>
+                        Complaints can be assigned to the responsible
+                        department for further action.
+                    </p>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- How It Works -->
+
+<section class="section process-section">
+
+    <div class="container">
+
+        <div class="text-center mb-5">
+            <div class="section-label">Simple Process</div>
+
+            <h2 class="section-heading">
+                How JanNigrani Works
+            </h2>
+
+            <p class="section-description">
+                Report an issue in a few simple steps.
+            </p>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="process-card">
+
+                    <div class="process-number">01</div>
+
+                    <h5>Create Your Account</h5>
+
+                    <p>
+                        Register on the portal to access citizen services.
+                    </p>
+
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="process-card">
+
+                    <div class="process-number">02</div>
+
+                    <h5>Submit Your Complaint</h5>
+
+                    <p>
+                        Describe the issue and provide relevant details.
+                    </p>
+
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="process-card">
+
+                    <div class="process-number">03</div>
+
+                    <h5>Track Resolution</h5>
+
+                    <p>
+                        Monitor complaint progress and resolution status.
+                    </p>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Call To Action -->
+
+<section class="cta-section">
+
+    <div class="container">
+
+        <h2>Let's Make Our Community Better</h2>
+
+        <p>
+            Your complaint can help create a positive change.
+            Take the first step today.
+        </p>
+
+        <a th:href="@{/register}" class="primary-btn">
+            Get Started
+            <i class="fa-solid fa-arrow-right ms-2"></i>
+        </a>
+
+    </div>
+
+</section>
+
+<!-- Footer -->
+
+<footer>
+
+    <div class="container">
+
+        <div class="row align-items-center">
+
+            <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                <strong>JanNigrani</strong>
+                <div>Public Grievance Management System</div>
+            </div>
+
+            <div class="col-md-6 text-center text-md-end">
+                &copy; 2026 JanNigrani. All rights reserved.
+            </div>
+
+        </div>
+
+    </div>
+
+</footer>
+
+</body>
+</html>

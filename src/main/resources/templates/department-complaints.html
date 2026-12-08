@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assigned Complaints | JanNigrani</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+          rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f7fc;
+            font-family: 'Inter', sans-serif;
+            color: #1e293b;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100vh;
+            background: #101d35;
+            padding: 28px 18px;
+            z-index: 1000;
+            transition: 0.3s;
+        }
+
+        .brand {
+            color: white;
+            font-size: 23px;
+            font-weight: 800;
+            padding: 0 12px;
+            margin-bottom: 42px;
+        }
+
+        .brand i {
+            color: #38bdf8;
+            margin-right: 8px;
+        }
+
+        .sidebar-label {
+            color: #8190a8;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 0 13px;
+            margin-bottom: 13px;
+        }
+
+        .side-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #c2ccdc;
+            text-decoration: none;
+            padding: 13px 14px;
+            border-radius: 10px;
+            margin-bottom: 7px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .side-link:hover,
+        .side-link.active {
+            background: #243957;
+            color: white;
+        }
+
+        .side-link.active {
+            border-left: 3px solid #38bdf8;
+        }
+
+        .side-link i {
+            width: 19px;
+            text-align: center;
+        }
+
+        .sidebar-bottom {
+            position: absolute;
+            bottom: 25px;
+            left: 18px;
+            right: 18px;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 28px 35px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+        }
+
+        .topbar h5 {
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .topbar-subtitle {
+            color: #8491a5;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .menu-toggle {
+            display: none;
+            border: none;
+            background: #e8eef7;
+            color: #173b67;
+            padding: 9px 12px;
+            border-radius: 8px;
+        }
+
+        .page-heading {
+            background: linear-gradient(115deg, #173b67, #2563a6);
+            border-radius: 18px;
+            padding: 28px 30px;
+            color: white;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-heading h2 {
+            font-size: 25px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: #d7e7fa;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .heading-icon {
+            position: absolute;
+            right: 35px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 65px;
+            color: rgba(255,255,255,0.15);
+        }
+
+        .content-card {
+            background: white;
+            border: 1px solid #e8edf5;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 5px 20px rgba(15, 35, 65, 0.04);
+        }
+
+        .section-title {
+            font-size: 17px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .section-subtitle {
+            color: #8a96a8;
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        .table {
+            margin-bottom: 0;
+            min-width: 1150px;
+        }
+
+        .table thead th {
+            background: #f5f8fc;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 15px 12px;
+            border-bottom: 1px solid #e7edf5;
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            padding: 16px 12px;
+            font-size: 13px;
+            color: #475569;
+            border-bottom: 1px solid #edf1f6;
+            vertical-align: middle;
+        }
+
+        .table tbody tr:hover {
+            background: #f9fbfe;
+        }
+
+        .complaint-number {
+            color: #2563a6;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .SUBMITTED {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .UNDER_REVIEW {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .ASSIGNED {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .IN_PROGRESS {
+            background: #cff4fc;
+            color: #055160;
+        }
+
+        .RESOLVED {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .REJECTED {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .action-form {
+            min-width: 175px;
+        }
+
+        .action-form .form-select,
+        .action-form .form-control {
+            font-size: 12px;
+            border-color: #dce4ef;
+            border-radius: 8px;
+        }
+
+        .action-form .form-select:focus,
+        .action-form .form-control:focus {
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(37, 99, 166, 0.1);
+        }
+
+        .action-form textarea {
+            resize: vertical;
+        }
+
+        .btn-update {
+            background: #2563a6;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            padding: 7px 13px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .btn-update:hover {
+            background: #173b67;
+            color: white;
+        }
+
+        .btn-resolve {
+            background: #15966a;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            padding: 7px 13px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .btn-resolve:hover {
+            background: #08784f;
+            color: white;
+        }
+
+        .evidence-link {
+            display: inline-block;
+            margin: 2px;
+            border-radius: 7px;
+            font-size: 11px;
+        }
+
+        .no-evidence {
+            color: #9aa5b5;
+            font-size: 12px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 15px !important;
+            color: #8995a7 !important;
+        }
+
+        .empty-state i {
+            display: block;
+            font-size: 35px;
+            color: #c2ccda;
+            margin-bottom: 12px;
+        }
+
+        .page-footer {
+            text-align: center;
+            color: #9aa5b5;
+            font-size: 12px;
+            padding: 25px 0 5px;
+        }
+
+        @media (max-width: 991px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 22px 18px;
+            }
+
+            .menu-toggle {
+                display: inline-block;
+                margin-right: 12px;
+            }
+
+            .topbar-left {
+                display: flex;
+                align-items: center;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .main-content {
+                padding: 18px 12px;
+            }
+
+            .page-heading {
+                padding: 23px 20px;
+            }
+
+            .page-heading h2 {
+                font-size: 21px;
+            }
+
+            .heading-icon {
+                display: none;
+            }
+
+            .content-card {
+                padding: 17px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+        <i class="fa-solid fa-landmark"></i>JanNigrani
+    </div>
+
+    <div class="sidebar-label">DEPARTMENT PORTAL</div>
+
+    <a th:href="@{/dashboard}" class="side-link">
+        <i class="fa-solid fa-gauge-high"></i>
+        Dashboard
+    </a>
+
+    <a th:href="@{/department/complaints}" class="side-link active">
+        <i class="fa-solid fa-clipboard-list"></i>
+        Assigned Complaints
+    </a>
+
+    <a th:href="@{/}" class="side-link">
+        <i class="fa-solid fa-globe"></i>
+        Public Website
+    </a>
+
+    <div class="sidebar-bottom">
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="side-link w-100 border-0"
+                    style="background: transparent; text-align: left;">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Logout
+            </button>
+        </form>
+    </div>
+
+</aside>
+
+<!-- Main Content -->
+<main class="main-content">
+
+    <div class="topbar">
+
+        <div class="topbar-left">
+            <button class="menu-toggle" type="button" onclick="toggleSidebar()">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div>
+                <h5>Assigned Complaints</h5>
+                <div class="topbar-subtitle">
+                    Department complaint management
+                </div>
+            </div>
+        </div>
+
+        <a th:href="@{/dashboard}" class="btn btn-outline-primary btn-sm">
+            <i class="fa-solid fa-arrow-left me-1"></i>
+            Dashboard
+        </a>
+
+    </div>
+
+    <!-- Page Heading -->
+    <section class="page-heading">
+
+        <h2>Manage Assigned Complaints</h2>
+
+        <p>
+            Review citizen complaints, update their progress and record resolution details.
+        </p>
+
+        <i class="fa-solid fa-clipboard-check heading-icon"></i>
+
+    </section>
+
+    <!-- Complaints Table -->
+    <section class="content-card">
+
+        <div class="section-title">
+            <i class="fa-solid fa-list-check text-primary me-2"></i>
+            Complaint Records
+        </div>
+
+        <div class="section-subtitle">
+            View and manage complaints assigned to your department.
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+                <tr>
+                    <th>Complaint No.</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Location</th>
+                    <th>Citizen</th>
+                    <th>Status</th>
+                    <th>Evidence</th>
+                    <th>Update Status</th>
+                    <th>Resolve Complaint</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="complaint : ${complaints}">
+
+                    <td>
+                        <span class="complaint-number"
+                              th:text="${complaint.complaintNumber}">
+                        </span>
+                    </td>
+
+                    <td th:text="${complaint.title}"></td>
+
+                    <td th:text="${complaint.category}"></td>
+
+                    <td th:text="${complaint.location}"></td>
+
+                    <td th:text="${complaint.citizen.fullName}"></td>
+
+                    <td>
+                        <span class="status"
+                              th:classappend="${complaint.status}"
+                              th:text="${complaint.status}">
+                        </span>
+                    </td>
+
+                    <td>
+                        <a th:if="${complaint.photoPath != null}"
+                           th:href="@{/complaints/evidence/{id}/photo(id=${complaint.id})}"
+                           target="_blank"
+                           class="btn btn-sm btn-outline-success evidence-link">
+                            <i class="fa-solid fa-image me-1"></i>Photo
+                        </a>
+
+                        <a th:if="${complaint.videoPath != null}"
+                           th:href="@{/complaints/evidence/{id}/video(id=${complaint.id})}"
+                           target="_blank"
+                           class="btn btn-sm btn-outline-info evidence-link">
+                            <i class="fa-solid fa-video me-1"></i>Video
+                        </a>
+
+                        <span th:if="${complaint.photoPath == null and complaint.videoPath == null}"
+                              class="no-evidence">
+                            No evidence
+                        </span>
+                    </td>
+
+                    <td>
+                        <form th:action="@{/department/complaints/{id}/status(id=${complaint.id})}"
+                              method="post"
+                              class="action-form">
+
+                            <select name="status" class="form-select form-select-sm mb-2">
+
+                                <option value="UNDER_REVIEW"
+                                        th:selected="${complaint.status.name() == 'UNDER_REVIEW'}">
+                                    Under Review
+                                </option>
+
+                                <option value="IN_PROGRESS"
+                                        th:selected="${complaint.status.name() == 'IN_PROGRESS'}">
+                                    In Progress
+                                </option>
+
+                                <option value="RESOLVED"
+                                        th:selected="${complaint.status.name() == 'RESOLVED'}">
+                                    Resolved
+                                </option>
+
+                            </select>
+
+                            <button type="submit" class="btn btn-update">
+                                <i class="fa-solid fa-rotate me-1"></i>
+                                Update
+                            </button>
+
+                        </form>
+                    </td>
+
+                    <td>
+                        <form th:action="@{/department/complaints/{id}/resolve(id=${complaint.id})}"
+                              method="post"
+                              class="action-form">
+
+                            <textarea name="remarks"
+                                      class="form-control form-control-sm mb-2"
+                                      rows="2"
+                                      placeholder="Enter resolution remarks"
+                                      required></textarea>
+
+                            <button type="submit" class="btn btn-resolve">
+                                <i class="fa-solid fa-check me-1"></i>
+                                Mark Resolved
+                            </button>
+
+                        </form>
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(complaints)}">
+                    <td colspan="9" class="empty-state">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <strong>No complaints assigned</strong>
+                        <div class="mt-2">
+                            There are currently no complaints assigned to your department.
+                        </div>
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <div class="page-footer">
+        © 2026 JanNigrani. Citizen Grievance Management System.
+    </div>
+
+</main>
+
+<script>
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('show');
+    }
+</script>
+
+</body>
+</html>
